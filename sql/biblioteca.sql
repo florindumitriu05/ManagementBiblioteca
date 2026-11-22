@@ -1,0 +1,56 @@
+CREATE TABLE IF NOT EXISTS categorii (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nume VARCHAR(127) UNIQUE NOT NULL,
+    descriere TEXT
+);
+
+
+CREATE TABLE IF NOT EXISTS carti (
+    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_categorie INT REFERENCES categorii(id) ON DELETE SET NULL,
+    titlu VARCHAR(127) NOT NULL,
+    isbn CHAR(13) UNIQUE NOT NULL,
+    descriere TEXT,
+    an_publicare DATE
+);
+
+CREATE TABLE IF NOT EXISTS autori (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	nume VARCHAR(127) NOT NULL,
+	prenume VARCHAR(127) NOT NULL,
+	an_nastere DATE
+);
+
+CREATE TABLE IF NOT EXISTS autori_carti (
+    id_autor INT REFERENCES autori(id) ON DELETE CASCADE,
+    id_carte INT REFERENCES carti(id) ON DELETE CASCADE,
+    PRIMARY KEY (id_autor, id_carte)
+);
+
+CREATE TABLE IF NOT EXISTS membri (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	nume VARCHAR(127) NOT NULL,
+	prenume VARCHAR(127) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    nr_telefon VARCHAR(20),
+    data_inscriere DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE IF NOT EXISTS angajati (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	nume VARCHAR(127) NOT NULL,
+	prenume VARCHAR(127) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    nr_telefon VARCHAR(20),
+    data_angajare DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE IF NOT EXISTS carti_imprumutate (
+	id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_membru INT REFERENCES membri(id) ON DELETE SET NULL,
+    id_carte INT REFERENCES carti(id) ON DELETE CASCADE,
+    id_angajat INT REFERENCES angajati(id) ON DELETE SET NULL,
+    data_imprumut DATE DEFAULT CURRENT_DATE,
+    data_returnare DATE NOT NULL,
+    CONSTRAINT verifica_date CHECK (data_imprumut <= data_returnare)
+);
